@@ -15,19 +15,18 @@ function ArticleList({ articles }: ArticleProps) {
       {loadingData && <SkeletonArticles />}
       {articles && (
         <>
-          <ul className="space-y-6 divide-gray-700">
+          <ul className="divide-y divide-border/70">
             {articles.data
               ?.filter((article) => article.status === "published")
               .map((article) => (
-                <li key={article.id}>
-                  <a href={`/articles/${article.slug}`} className="group">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 group-hover:underline">
-                      {article.title}
-                    </h3>
-                    <div className="flex items-center text-sm text-muted-fg mt-1 space-x-2">
-                      <span>{article.topic?.name || "Tanpa Topik"}</span>
-                      <span>•</span>
-                      <span>
+                <li key={article.id} className="py-5 first:pt-0 last:pb-0 sm:py-6">
+                  <a href={`/articles/${article.slug}`} className="group block">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-fg">
+                      <span className="font-medium text-muted-fg">
+                        {article.topic?.name || "Tanpa Topik"}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <time dateTime={article.created_at}>
                         {new Date(article.created_at).toLocaleDateString(
                           "id-ID",
                           {
@@ -36,11 +35,17 @@ function ArticleList({ articles }: ArticleProps) {
                             year: "numeric",
                           }
                         )}
-                      </span>
+                      </time>
                     </div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 line-clamp-2">
+                    <h3 className="mt-2 text-lg font-semibold tracking-tight transition-colors group-hover:text-fg sm:text-xl">
+                      {article.title}
+                    </h3>
+                    <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-fg">
                       {article.teaser}
                     </p>
+                    <span className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-muted-fg transition-colors group-hover:text-fg">
+                      Baca artikel <span aria-hidden="true">→</span>
+                    </span>
                   </a>
                 </li>
               ))}

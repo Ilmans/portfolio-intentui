@@ -11,54 +11,60 @@ function BookList({ books }: BookProps) {
     <div>
       {loadingData && <ProjectSkeleton />}
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
         {books &&
           books.data.map((book) => (
             <div
               key={book.id}
-              className={`rounded-lg border bg-white dark:bg-gray-900 overflow-hidden shadow-sm hover:shadow-md transition relative ${
+              className={`group relative overflow-hidden rounded-2xl border border-border/70 bg-bg/75 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
                 book.status === "progress"
-                  ? "opacity-50 pointer-events-none"
+                  ? "pointer-events-none opacity-60"
                   : ""
               }`}
             >
-              <div className="w-full aspect-[2/3] bg-gray-100">
+              <div className="relative aspect-[2/3] w-full overflow-hidden bg-secondary">
                 <img
                   src={`/storage/${book.cover_url}`}
                   alt={book.title}
                   loading="lazy"
-                  className="w-full h-full object-cover"
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                 />
+                <span
+                  className={`absolute left-2 top-2 rounded-full px-2 py-1 text-[10px] font-semibold uppercase tracking-wide backdrop-blur ${
+                    book.status === "published"
+                      ? "bg-emerald-500/90 text-white"
+                      : book.status === "draft"
+                        ? "bg-amber-400/90 text-amber-950"
+                        : "bg-gray-900/80 text-white"
+                  }`}
+                >
+                  {book.status === "progress" ? "In progress" : book.status}
+                </span>
               </div>
-              <div className="p-2 space-y-1">
-                <div className="font-medium text-sm truncate">{book.title}</div>
-                <div className="flex justify-between text-xs text-gray-500">
-                  <span>{book.pages} pages</span>
+              <div className="space-y-2 p-3 sm:p-4">
+                <h2 className="line-clamp-2 min-h-10 text-sm font-semibold leading-5">
+                  {book.title}
+                </h2>
+                <div className="flex items-center justify-between gap-2 border-t border-border/70 pt-2 text-xs text-muted-fg">
+                  <span>{book.pages} halaman</span>
                   {book.url && (
                     <a
                       href={book.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-500 hover:underline"
+                      aria-label={`Baca ${book.title}`}
+                      className="font-medium text-muted-fg transition-colors hover:text-fg hover:underline"
                     >
-                      Read
+                      Baca <span aria-hidden="true">↗</span>
                     </a>
                   )}
                 </div>
-                <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
-                  <span
-                    className={`px-1.5 py-0.5 rounded ${
-                      book.status === "published"
-                        ? "bg-green-100 text-green-600"
-                        : book.status === "draft"
-                        ? "bg-yellow-100 text-yellow-600"
-                        : "bg-gray-200 text-gray-600"
-                    }`}
-                  >
-                    {book.status}
-                  </span>
-                  <span>{new Date(book.created_at).toLocaleDateString()}</span>
-                </div>
+                <time dateTime={book.created_at} className="block text-[11px] text-muted-fg">
+                  {new Date(book.created_at).toLocaleDateString("id-ID", {
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </time>
               </div>
             </div>
           ))}

@@ -64,8 +64,6 @@ export function AppNavbar({
   return (
     <Navbar
       className="lg:w-1/2 lg:mx-auto  lg:py-14 border-0 ring-0"
-      isOpen={isOpen}
-      onOpenChange={setIsOpen}
       {...props}
     >
       <Navbar.Nav className="bg-transparent border-0">
@@ -104,13 +102,14 @@ export function AppNavbar({
             className={"text-center font-bold text-2xl"}
             aria-label="Logo"
           >
-            <p>Ilman'S</p>
+            <p>Ilman&apos;S</p>
             <ThemeSwitcher />
           </Navbar.Logo>
         </Navbar.Flex>
       </Navbar.Compact>
 
       {children}
+
     </Navbar>
   );
 }
