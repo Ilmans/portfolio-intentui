@@ -1,13 +1,13 @@
-import { composeTailwindRenderProps } from "@/lib/primitive"
-import { twJoin } from "tailwind-merge"
 import { Container } from "@/components/ui/container"
+import { composeTailwindRenderProps } from "@/lib/primitive"
 import { ListBox, ListBoxItem, type ListBoxItemProps } from "react-aria-components"
+import { twJoin } from "tailwind-merge"
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <Container className="py-6 sm:py-16">
-        <div className="flex flex-col items-start gap-6 md:flex-row md:gap-16">
+      <Container className="py-6 sm:py-8">
+        <div className="flex flex-col items-start gap-5 md:flex-row md:gap-10">
           <div className="w-full shrink-0 md:w-56">
             <ListBox selectionMode="single">
               <NavLink href="/settings/profile" isCurrent={route().current("profile.edit")}>

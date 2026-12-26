@@ -1,6 +1,9 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -31,6 +34,34 @@ test('profile information can be updated', function () {
     expect($user->name)->toBe('Test User');
     expect($user->email)->toBe('test@example.com');
     expect($user->email_verified_at)->toBeNull();
+});
+
+test('profile photo can be updated and is used on the portfolio', function () {
+    Storage::fake('public');
+    $user = User::factory()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->post('/settings/profile', [
+            '_method' => 'patch',
+            'name' => $user->name,
+            'email' => $user->email,
+            'profile_photo' => UploadedFile::fake()->image('profile.png'),
+        ]);
+
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect('/settings/profile');
+
+    $user->refresh();
+    Storage::disk('public')->assertExists($user->profile_photo_path);
+
+    $this->get('/')->assertInertia(fn (Assert $page) => $page
+        ->component('home/page')
+        ->where('profilePhotoUrl', Storage::disk('public')->url($user->profile_photo_path)));
+
+    $this->actingAs($user)->get('/dashboard')->assertInertia(fn (Assert $page) => $page
+        ->where('auth.user.profile_photo_url', Storage::disk('public')->url($user->profile_photo_path)));
 });
 
 test('email verification status is unchanged when the email address is unchanged', function () {

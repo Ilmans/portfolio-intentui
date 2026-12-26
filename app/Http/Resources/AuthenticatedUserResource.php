@@ -20,6 +20,7 @@ class AuthenticatedUserResource extends JsonResource
             'email_verified_at' => $this->email_verified_at,
             'email' => $this->email,
             'gravatar' => $this->gravatar,
+            'profile_photo_url' => $this->profile_photo_url,
         ];
     }
 }

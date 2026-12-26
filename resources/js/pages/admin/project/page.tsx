@@ -1,41 +1,38 @@
-import { Button } from "@/components/ui/button";
-import { CardHeader } from "@/components/ui/card";
-import { Container } from "@/components/ui/container";
-import DashboardLayout from "@/layouts/dashboard-layout";
-import { Head, router } from "@inertiajs/react";
-import React from "react";
-import { ProjectProps } from "@/types/project";
-import { ProjectTable } from "./partials/projects-table";
+import { Button } from "@/components/ui/button"
+import { Container } from "@/components/ui/container"
+import DashboardLayout from "@/layouts/dashboard-layout"
+import type { ProjectProps } from "@/types/project"
+import { Head, router } from "@inertiajs/react"
+import { ProjectTable } from "./partials/projects-table"
 
-function index({ projects }: ProjectProps) {
+function ProjectsPage({ projects }: ProjectProps) {
   return (
     <>
-      <Head title="Manage articles" />
-      <Container className="py-12">
-        <CardHeader
-          title="Manage Projects"
-          description="Create and manage your projects here"
-        ></CardHeader>
-      </Container>
-
-      <Container className="flex justify-end">
+      <Head title="Projects" />
+      <Container className="flex flex-wrap items-end justify-between gap-4 pt-6 pb-4">
+        <div>
+          <p className="font-semibold text-muted-fg text-xs uppercase tracking-wider">Content</p>
+          <h1 className="mt-1 font-semibold text-2xl tracking-tight">Projects</h1>
+          <p className="mt-1 text-muted-fg text-sm">Manage the projects shown on your portfolio.</p>
+        </div>
         <Button
           onClick={() => {
-            router.visit(route("projects.create"));
+            router.visit(route("projects.create"))
           }}
           size="small"
           intent="secondary"
         >
-          Add Project
+          Add project
         </Button>
       </Container>
 
-      <Container className="mt-4">
+      <Container className="pb-8">
         <ProjectTable projects={projects} />
       </Container>
     </>
-  );
+  )
 }
 
-export default index;
-index.layout = (page: any) => <DashboardLayout children={page} />;
+ProjectsPage.layout = (page: any) => <DashboardLayout children={page} />
+
+export default ProjectsPage

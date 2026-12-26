@@ -12,6 +12,7 @@ class BookController extends Controller
     public function index()
     {
         $books = Book::paginate(12);
+
         return inertia('admin/book/page', compact('books'));
     }
 
@@ -24,15 +25,14 @@ class BookController extends Controller
     {
         $request->validate([
             'title' => 'required|string|max:255',
-            'about' => 'required|string',
-            'cover_url' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'url' => 'required|string|max:255',
-            'pages' => 'required',
-            'status' => 'required'
+            'about' => 'required|string|max:255',
+            'cover_url' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'url' => 'nullable|url|max:255',
+            'pages' => 'required|integer|min:1',
+            'status' => 'required|in:progress,draft,published',
         ]);
 
         $coverPath = $request->file('cover_url')->store('books/covers', 'public');
-
 
         Book::create([
             'title' => $request->title,
@@ -40,16 +40,18 @@ class BookController extends Controller
             'cover_url' => $coverPath,
             'url' => $request->url,
             'pages' => $request->pages,
-            'status' => $request->status
+            'status' => $request->status,
         ]);
 
         flash('Book successfully created.');
+
         return redirect(route('books.index'));
     }
 
     public function edit($id)
     {
         $book = Book::findOrFail($id);
+
         return inertia('admin/book/edit', compact('book'));
     }
 
@@ -59,11 +61,11 @@ class BookController extends Controller
 
         $request->validate([
             'title' => 'required|string|max:255',
-            'about' => 'required|string',
-            'cover_url' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'url' => 'required|string|max:255',
-            'pages' => 'required',
-            'status' => 'required'
+            'about' => 'required|string|max:255',
+            'cover_url' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'url' => 'nullable|url|max:255',
+            'pages' => 'required|integer|min:1',
+            'status' => 'required|in:progress,draft,published',
         ]);
 
         if ($request->hasFile('cover_url')) {
@@ -82,10 +84,11 @@ class BookController extends Controller
             'cover_url' => $coverPath,
             'url' => $request->url,
             'pages' => $request->pages,
-            'status' => $request->status
+            'status' => $request->status,
         ]);
 
         flash('Book successfully updated.');
+
         return redirect(route('books.index'));
     }
 
@@ -93,6 +96,7 @@ class BookController extends Controller
     {
         Book::whereId($id)->delete();
         flash('Book successfully deleted.');
+
         return back();
     }
 }

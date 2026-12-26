@@ -10,63 +10,82 @@ use Illuminate\Support\Str;
 
 class ArticleController extends Controller
 {
-
     public function index()
     {
         $articles = Article::with('topic')->paginate(12);
-        return inertia('admin/article/page', compact("articles"));
+
+        return inertia('admin/article/page', compact('articles'));
     }
 
     public function create()
     {
         $topics = Topic::all();
+
         return inertia('admin/article/create', compact('topics'));
     }
 
     public function store(Request $request)
     {
-        Article::create([
-            'title' => $request->title,
-            'slug' => Str::slug($request->title),
-            'teaser' => $request->teaser,
-            'topic_id' => $request->topic,
-            'content' => $request->content,
-            'status' => $request->status,
+        $validated = $request->validate([
+            'title' => 'required|string|min:15|max:100',
+            'teaser' => 'required|string|max:255',
+            'topic' => 'required|integer|exists:topics,id',
+            'content' => 'required|string|min:100',
+            'status' => 'required|in:published,draft',
         ]);
 
-        flash('Your account has been successfully created.');
+        Article::create([
+            'title' => $validated['title'],
+            'slug' => Str::slug($validated['title']),
+            'teaser' => $validated['teaser'],
+            'topic_id' => $validated['topic'],
+            'content' => $validated['content'],
+            'status' => $validated['status'],
+        ]);
+
+        flash('Article successfully created.');
+
         return redirect(route('articles.index'));
     }
 
     public function edit($id)
     {
         $topics = Topic::all();
-        $article = Article::with('topic')->find($id);
+        $article = Article::with('topic')->findOrFail($id);
+
         return inertia('admin/article/edit', compact('topics', 'article'));
     }
 
     public function update(Request $request, $id)
     {
         $article = Article::findOrFail($id);
+        $validated = $request->validate([
+            'title' => 'required|string|min:15|max:100',
+            'teaser' => 'required|string|max:255',
+            'topic' => 'required|integer|exists:topics,id',
+            'content' => 'required|string|min:100',
+            'status' => 'required|in:published,draft',
+        ]);
 
         $article->update([
-            'title' => $request->title,
-            'slug' => Str::slug($request->title),
-            'teaser' => $request->teaser,
-            'topic_id' => $request->topic,
-            'content' => $request->content,
-            'status' => $request->status,
+            'title' => $validated['title'],
+            'slug' => Str::slug($validated['title']),
+            'teaser' => $validated['teaser'],
+            'topic_id' => $validated['topic'],
+            'content' => $validated['content'],
+            'status' => $validated['status'],
         ]);
 
         flash('Article successfully updated.');
+
         return redirect(route('articles.index'));
     }
-
 
     public function destroy($id)
     {
         Article::whereId($id)->delete();
         flash('Article successfully deleted.');
+
         return back();
     }
 }

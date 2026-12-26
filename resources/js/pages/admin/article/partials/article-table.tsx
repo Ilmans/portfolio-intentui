@@ -1,12 +1,12 @@
-"use client";
-import PaginationData from "@/components/pagination-data";
-import { Badge } from "@/components/ui/badge";
-import { Container } from "@/components/ui/container";
-import { Menu } from "@/components/ui/menu";
-import { Table } from "@/components/ui/table";
-import { ArticleProps } from "@/types/article";
-import { router } from "@inertiajs/react";
-import { IconDotsVertical } from "@intentui/icons";
+"use client"
+import PaginationData from "@/components/pagination-data"
+import { Badge } from "@/components/ui/badge"
+import { Container } from "@/components/ui/container"
+import { Menu } from "@/components/ui/menu"
+import { Table } from "@/components/ui/table"
+import type { ArticleProps } from "@/types/article"
+import { router } from "@inertiajs/react"
+import { IconDotsVertical } from "@intentui/icons"
 
 export function ArticleTable({ articles }: ArticleProps) {
   return (
@@ -22,20 +22,16 @@ export function ArticleTable({ articles }: ArticleProps) {
         </Table.Header>
         <Table.Body items={articles.data}>
           {(item) => (
-            <Table.Row href="#" id={item.id}>
+            <Table.Row id={item.id}>
               <Table.Cell>{item.id}</Table.Cell>
               <Table.Cell>{item.title}</Table.Cell>
               <Table.Cell>{item.topic?.name}</Table.Cell>
               <Table.Cell>
-                <Badge
-                  intent={item.status === "draft" ? "secondary" : "primary"}
-                >
+                <Badge intent={item.status === "draft" ? "secondary" : "primary"}>
                   {item.status}
                 </Badge>
               </Table.Cell>
-              <Table.Cell>
-                {new Date(item.created_at).toLocaleString()}
-              </Table.Cell>
+              <Table.Cell>{new Date(item.created_at).toLocaleString()}</Table.Cell>
               <Table.Cell>
                 <div className="flex justify-end">
                   <Menu>
@@ -43,19 +39,12 @@ export function ArticleTable({ articles }: ArticleProps) {
                       <IconDotsVertical />
                     </Menu.Trigger>
                     <Menu.Content aria-label="Actions" placement="left top">
-                      <Menu.Item>View</Menu.Item>
-                      <Menu.Item href={route("articles.edit", { id: item.id })}>
-                        Edit
-                      </Menu.Item>
+                      <Menu.Item href={route("articles.edit", { id: item.id })}>Edit</Menu.Item>
                       <Menu.Separator />
                       <Menu.Item
                         onAction={() => {
-                          if (
-                            window.confirm(
-                              "Are you sure you want to delete this item?"
-                            )
-                          ) {
-                            router.delete(route("articles.destroy", item.id));
+                          if (window.confirm("Are you sure you want to delete this item?")) {
+                            router.delete(route("articles.destroy", item.id))
                           }
                         }}
                         isDanger={true}
@@ -79,5 +68,5 @@ export function ArticleTable({ articles }: ArticleProps) {
         />
       </Container>
     </>
-  );
+  )
 }

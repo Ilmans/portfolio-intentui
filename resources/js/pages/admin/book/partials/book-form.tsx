@@ -1,33 +1,38 @@
-"use client";
-import React from "react";
-import { Controller, useForm } from "react-hook-form";
-import * as yup from "yup";
-import { yupResolver } from "@hookform/resolvers/yup";
+"use client"
+import { yupResolver } from "@hookform/resolvers/yup"
+import { Controller, useForm } from "react-hook-form"
+import * as yup from "yup"
 
-import { Button } from "@/components/ui/button";
-import { Form } from "@/components/ui/form";
-import { TextField } from "@/components/ui/text-field";
-import { Textarea } from "@/components/ui/textarea";
-import { router } from "@inertiajs/react";
+import { Button } from "@/components/ui/button"
+import { Form } from "@/components/ui/form"
+import { TextField } from "@/components/ui/text-field"
+import { Textarea } from "@/components/ui/textarea"
+import { router } from "@inertiajs/react"
 
-import { Book, BookFormValues, STATUSBOOK } from "@/types/book"; // pastikan kamu sudah buat tipe ini
-import { Select } from "@/components/ui/select";
+import { Select } from "@/components/ui/select"
+import { type Book, type BookFormValues, STATUSBOOK } from "@/types/book" // pastikan kamu sudah buat tipe ini
 
 const validationSchema = yup.object({
-  title: yup.string().required("Title is required"),
-  about: yup.string().required("About is required"),
+  title: yup
+    .string()
+    .max(255, "Title must be at most 255 characters")
+    .required("Title is required"),
+  about: yup
+    .string()
+    .max(255, "About must be at most 255 characters")
+    .required("About is required"),
   url: yup.string().nullable().default(null),
   cover_url: yup.mixed<FileList>().nullable().default(null),
   pages: yup.number().required("book pages is required"),
   status: yup.string().required("Status book is rquired"),
-});
+})
 
 interface BookFormProps {
-  book: Book | null;
+  book: Book | null
 }
 
 function BookForm({ book }: BookFormProps) {
-  const isEditing = !!book;
+  const isEditing = !!book
 
   const { handleSubmit, control, setError, watch } = useForm<BookFormValues>({
     resolver: yupResolver(validationSchema),
@@ -37,36 +42,32 @@ function BookForm({ book }: BookFormProps) {
       url: book?.url ?? null,
       cover_url: null,
       pages: book?.pages ?? 10,
-      status: "published",
+      status: book?.status ?? "published",
     },
-  });
+  })
 
   const onSubmit = (data: BookFormValues) => {
-    const formData = new FormData();
+    const formData = new FormData()
 
-    formData.append("title", data.title);
-    formData.append("about", data.about);
-    formData.append("pages", data.pages.toString());
-    formData.append("status", data.status);
+    formData.append("title", data.title)
+    formData.append("about", data.about)
+    formData.append("pages", data.pages.toString())
+    formData.append("status", data.status)
     if (data.cover_url && data.cover_url.length > 0) {
-      formData.append("cover_url", data.cover_url[0]);
+      formData.append("cover_url", data.cover_url[0])
     }
-    if (data.url) formData.append("url", data.url);
+    if (data.url) formData.append("url", data.url)
 
     if (isEditing && book) {
-      formData.append("_method", "PUT");
-      router.post(route("books.update", { id: book.id }), formData);
+      formData.append("_method", "PUT")
+      router.post(route("books.update", { id: book.id }), formData)
     } else {
-      router.post(route("books.store"), formData);
+      router.post(route("books.store"), formData)
     }
-  };
+  }
 
   return (
-    <Form
-      className="space-y-4"
-      onSubmit={handleSubmit(onSubmit)}
-      encType="multipart/form-data"
-    >
+    <Form className="space-y-4" onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
       <Controller
         control={control}
         name="title"
@@ -105,10 +106,11 @@ function BookForm({ book }: BookFormProps) {
         name="cover_url"
         render={({ field, fieldState: { error } }) => (
           <>
-            <label className="block text-sm font-medium text-gray-700">
+            <label htmlFor="cover_url" className="block font-medium text-gray-700 text-sm">
               Cover Image {isEditing ? "(Leave blank to keep current)" : ""}
             </label>
             <input
+              id="cover_url"
               type="file"
               accept="image/*"
               onChange={(e) => field.onChange(e.target.files)}
@@ -116,9 +118,7 @@ function BookForm({ book }: BookFormProps) {
                 error ? "border-red-500" : "border-gray-300"
               } shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm`}
             />
-            {error && (
-              <p className="mt-1 text-sm text-red-600">{error.message}</p>
-            )}
+            {error && <p className="mt-1 text-red-600 text-sm">{error.message}</p>}
           </>
         )}
       />
@@ -143,12 +143,7 @@ function BookForm({ book }: BookFormProps) {
         control={control}
         name="status"
         render={({ field: { value, onChange }, fieldState: { error } }) => (
-          <Select
-            onSelectionChange={onChange}
-            selectedKey={value}
-            isRequired
-            label="Status"
-          >
+          <Select onSelectionChange={onChange} selectedKey={value} isRequired label="Status">
             <Select.Trigger />
             <Select.List items={STATUSBOOK}>
               {(item) => (
@@ -167,6 +162,8 @@ function BookForm({ book }: BookFormProps) {
         render={({ field, fieldState: { error } }) => (
           <TextField
             {...field}
+            value={field.value?.toString() ?? ""}
+            onChange={(value) => field.onChange(value === "" ? undefined : Number(value))}
             type="number"
             label="Book pages"
             placeholder="Enter book pages"
@@ -182,7 +179,7 @@ function BookForm({ book }: BookFormProps) {
         {isEditing ? "Update Book" : "Create Book"}
       </Button>
     </Form>
-  );
+  )
 }
 
-export default BookForm;
+export default BookForm

@@ -1,30 +1,26 @@
-import { CardHeader } from "@/components/ui/card";
-import { Container } from "@/components/ui/container";
-import DashboardLayout from "@/layouts/dashboard-layout";
-import { Head } from "@inertiajs/react";
-import React from "react";
-import ArticleForm from "./partials/article-form";
-import { Topic } from "@/types/article";
+import { CardHeader } from "@/components/ui/card"
+import { Container } from "@/components/ui/container"
+import DashboardLayout from "@/layouts/dashboard-layout"
+import type { Topic } from "@/types/article"
+import { Head } from "@inertiajs/react"
+import ArticleForm from "./partials/article-form"
 
 interface CreatePageProps {
-  topics: Topic[];
+  topics: Topic[]
 }
 function create({ topics }: CreatePageProps) {
   return (
     <div>
       <Head title="Create Article" />
-      <Container className="py-14">
-        <CardHeader
-          title="Create an article"
-          description="Create new article to publish"
-        />
+      <Container className="py-6">
+        <CardHeader title="Create an article" description="Write an article for your portfolio." />
       </Container>
       <Container className="lg:w-2xl">
         <ArticleForm article={null} topics={topics} />
       </Container>
     </div>
-  );
+  )
 }
 
-export default create;
-create.layout = (page: any) => <DashboardLayout children={page} />;
+export default create
+create.layout = (page: any) => <DashboardLayout children={page} />

@@ -1,11 +1,12 @@
-"use client";
-import PaginationData from "@/components/pagination-data";
-import { Container } from "@/components/ui/container";
-import { Menu } from "@/components/ui/menu";
-import { Table } from "@/components/ui/table";
-import { BookProps } from "@/types/book"; // pastikan ada tipe BookProps
-import { router } from "@inertiajs/react";
-import { IconDotsVertical } from "@intentui/icons";
+"use client"
+import PaginationData from "@/components/pagination-data"
+import { Badge } from "@/components/ui/badge"
+import { Container } from "@/components/ui/container"
+import { Menu } from "@/components/ui/menu"
+import { Table } from "@/components/ui/table"
+import type { BookProps } from "@/types/book" // pastikan ada tipe BookProps
+import { router } from "@inertiajs/react"
+import { IconDotsVertical } from "@intentui/icons"
 
 export function BookTable({ books }: BookProps) {
   return (
@@ -16,20 +17,21 @@ export function BookTable({ books }: BookProps) {
           <Table.Column>Image</Table.Column>
           <Table.Column isRowHeader>Title</Table.Column>
           <Table.Column>Pages</Table.Column>
+          <Table.Column>Status</Table.Column>
           <Table.Column>URL</Table.Column>
           <Table.Column>Created At</Table.Column>
           <Table.Column />
         </Table.Header>
         <Table.Body items={books.data}>
           {(item) => (
-            <Table.Row href="#" id={item.id}>
+            <Table.Row id={item.id}>
               <Table.Cell>{item.id}</Table.Cell>
               <Table.Cell>
                 {item.cover_url ? (
                   <img
                     src={`/storage/${item.cover_url}`}
                     alt={item.title}
-                    className="h-12 w-12 object-cover rounded"
+                    className="h-12 w-12 rounded object-cover"
                   />
                 ) : (
                   <span>No Image</span>
@@ -38,18 +40,25 @@ export function BookTable({ books }: BookProps) {
               <Table.Cell>{item.title}</Table.Cell>
               <Table.Cell>{item.pages}</Table.Cell>
               <Table.Cell>
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-600 underline"
-                >
-                  Link
-                </a>
+                <Badge intent={item.status === "draft" ? "secondary" : "primary"}>
+                  {item.status}
+                </Badge>
               </Table.Cell>
               <Table.Cell>
-                {new Date(item.created_at).toLocaleString()}
+                {item.url ? (
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary underline"
+                  >
+                    Link
+                  </a>
+                ) : (
+                  <span className="text-muted-fg">—</span>
+                )}
               </Table.Cell>
+              <Table.Cell>{new Date(item.created_at).toLocaleString()}</Table.Cell>
               <Table.Cell>
                 <div className="flex justify-end">
                   <Menu>
@@ -57,19 +66,12 @@ export function BookTable({ books }: BookProps) {
                       <IconDotsVertical />
                     </Menu.Trigger>
                     <Menu.Content aria-label="Actions" placement="left top">
-                      <Menu.Item>View</Menu.Item>
-                      <Menu.Item href={route("books.edit", { id: item.id })}>
-                        Edit
-                      </Menu.Item>
+                      <Menu.Item href={route("books.edit", { id: item.id })}>Edit</Menu.Item>
                       <Menu.Separator />
                       <Menu.Item
                         onAction={() => {
-                          if (
-                            window.confirm(
-                              "Are you sure you want to delete this item?"
-                            )
-                          ) {
-                            router.delete(route("books.destroy", item.id));
+                          if (window.confirm("Are you sure you want to delete this item?")) {
+                            router.delete(route("books.destroy", item.id))
                           }
                         }}
                         isDanger={true}
@@ -93,5 +95,5 @@ export function BookTable({ books }: BookProps) {
         />
       </Container>
     </>
-  );
+  )
 }

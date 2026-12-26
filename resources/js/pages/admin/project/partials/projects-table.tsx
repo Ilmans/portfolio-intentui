@@ -1,12 +1,12 @@
-"use client";
-import PaginationData from "@/components/pagination-data";
-import { Badge } from "@/components/ui/badge";
-import { Container } from "@/components/ui/container";
-import { Menu } from "@/components/ui/menu";
-import { Table } from "@/components/ui/table";
-import { ProjectProps } from "@/types/project";
-import { router } from "@inertiajs/react";
-import { IconDotsVertical } from "@intentui/icons";
+"use client"
+import PaginationData from "@/components/pagination-data"
+import { Badge } from "@/components/ui/badge"
+import { Container } from "@/components/ui/container"
+import { Menu } from "@/components/ui/menu"
+import { Table } from "@/components/ui/table"
+import type { ProjectProps } from "@/types/project"
+import { router } from "@inertiajs/react"
+import { IconDotsVertical } from "@intentui/icons"
 
 export function ProjectTable({ projects }: ProjectProps) {
   return (
@@ -23,14 +23,14 @@ export function ProjectTable({ projects }: ProjectProps) {
         </Table.Header>
         <Table.Body items={projects.data}>
           {(item) => (
-            <Table.Row href="#" id={item.id}>
+            <Table.Row id={item.id}>
               <Table.Cell>{item.id}</Table.Cell>
               <Table.Cell>
                 {item.cover_url ? (
                   <img
                     src={`/storage/${item.cover_url}`}
                     alt={item.name}
-                    className="h-12 w-12 object-cover rounded"
+                    className="h-12 w-12 rounded object-cover"
                   />
                 ) : (
                   <span>No Image</span>
@@ -39,15 +39,11 @@ export function ProjectTable({ projects }: ProjectProps) {
               <Table.Cell>{item.name}</Table.Cell>
               <Table.Cell>{item.tech_stack}</Table.Cell>
               <Table.Cell>
-                <Badge
-                  intent={item.status === "draft" ? "secondary" : "primary"}
-                >
+                <Badge intent={item.status === "draft" ? "secondary" : "primary"}>
                   {item.status}
                 </Badge>
               </Table.Cell>
-              <Table.Cell>
-                {new Date(item.created_at).toLocaleString()}
-              </Table.Cell>
+              <Table.Cell>{new Date(item.created_at).toLocaleString()}</Table.Cell>
               <Table.Cell>
                 <div className="flex justify-end">
                   <Menu>
@@ -55,19 +51,12 @@ export function ProjectTable({ projects }: ProjectProps) {
                       <IconDotsVertical />
                     </Menu.Trigger>
                     <Menu.Content aria-label="Actions" placement="left top">
-                      <Menu.Item>View</Menu.Item>
-                      <Menu.Item href={route("projects.edit", { id: item.id })}>
-                        Edit
-                      </Menu.Item>
+                      <Menu.Item href={route("projects.edit", { id: item.id })}>Edit</Menu.Item>
                       <Menu.Separator />
                       <Menu.Item
                         onAction={() => {
-                          if (
-                            window.confirm(
-                              "Are you sure you want to delete this item?"
-                            )
-                          ) {
-                            router.delete(route("projects.destroy", item.id));
+                          if (window.confirm("Are you sure you want to delete this item?")) {
+                            router.delete(route("projects.destroy", item.id))
                           }
                         }}
                         isDanger={true}
@@ -91,5 +80,5 @@ export function ProjectTable({ projects }: ProjectProps) {
         />
       </Container>
     </>
-  );
+  )
 }

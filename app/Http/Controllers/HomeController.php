@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\User;
 
 class HomeController extends Controller
 {
-    /**
-     * Handle the incoming request.
-     */
-    public function __invoke(Request $request)
+    public function __invoke()
     {
-        return inertia('home/page');
+        $owner = User::query()->first();
+
+        return inertia('home/page', [
+            'profilePhotoUrl' => $owner?->profile_photo_url ?? '/myphoto.jpeg',
+        ]);
     }
 }
