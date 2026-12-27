@@ -1,61 +1,45 @@
-"use client";
-import React, { useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import remarkBreaks from "remark-breaks";
-import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
-import theme from "react-syntax-highlighter/dist/esm/styles/prism/vsc-dark-plus";
-import tsx from "react-syntax-highlighter/dist/cjs/languages/prism/tsx";
-import typescript from "react-syntax-highlighter/dist/cjs/languages/prism/typescript";
-import scss from "react-syntax-highlighter/dist/cjs/languages/prism/scss";
-import bash from "react-syntax-highlighter/dist/cjs/languages/prism/bash";
-import markdown from "react-syntax-highlighter/dist/cjs/languages/prism/markdown";
-import json from "react-syntax-highlighter/dist/cjs/languages/prism/json";
-import php from "react-syntax-highlighter/dist/cjs/languages/prism/php";
-import javascript from "react-syntax-highlighter/dist/cjs/languages/prism/javascript";
+"use client"
+import { Children, isValidElement, useState } from "react"
+import type { ReactNode } from "react"
+import ReactMarkdown from "react-markdown"
+import remarkBreaks from "remark-breaks"
+import remarkGfm from "remark-gfm"
 
-import AppLayout from "@/layouts/app-layout";
-import { Article } from "@/types/article";
-import { Container } from "@/components/ui/container";
-
-// Register languages
-SyntaxHighlighter.registerLanguage("tsx", tsx);
-SyntaxHighlighter.registerLanguage("typescript", typescript);
-SyntaxHighlighter.registerLanguage("scss", scss);
-SyntaxHighlighter.registerLanguage("bash", bash);
-SyntaxHighlighter.registerLanguage("markdown", markdown);
-SyntaxHighlighter.registerLanguage("json", json);
-SyntaxHighlighter.registerLanguage("php", php);
-SyntaxHighlighter.registerLanguage("javascript", javascript);
+import { Container } from "@/components/ui/container"
+import AppLayout from "@/layouts/app-layout"
+import type { Article } from "@/types/article"
 
 type PageProps = {
-  article: Article;
-};
+  article: Article
+}
 
 function Show({ article }: PageProps) {
-  const [copiedCode, setCopiedCode] = useState<string | null>(null);
-  const handleCopy = (code: string) => {
-    navigator.clipboard.writeText(code).then(() => {
-      setCopiedCode(code);
-      setTimeout(() => setCopiedCode(null), 2000); // reset feedback setelah 2 detik
-    });
-  };
+  const [copiedCode, setCopiedCode] = useState<string | null>(null)
+  const [copyError, setCopyError] = useState(false)
+  const handleCopy = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code)
+      setCopiedCode(code)
+      setCopyError(false)
+      setTimeout(() => setCopiedCode(null), 2000)
+    } catch {
+      setCopyError(true)
+      setTimeout(() => setCopyError(false), 2000)
+    }
+  }
 
   return (
     <Container>
       <header className="mb-8">
-        <h1 className="text-4xl font-extrabold mb-2 text-gray-900 dark:text-gray-100 leading-tight">
+        <h1 className="mb-2 font-extrabold text-4xl text-gray-900 leading-tight dark:text-gray-100">
           {article.title}
         </h1>
         {article.topic && (
-          <p className="text-sm text-indigo-600 font-semibold mb-1 tracking-wide uppercase">
+          <p className="mb-1 font-semibold text-indigo-600 text-sm uppercase tracking-wide">
             {article.topic.name}
           </p>
         )}
-        <time
-          dateTime={article.created_at}
-          className="text-xs text-gray-500 dark:text-gray-400"
-        >
+        <time dateTime={article.created_at} className="text-gray-500 text-xs dark:text-gray-400">
           {new Date(article.created_at).toLocaleDateString(undefined, {
             year: "numeric",
             month: "long",
@@ -64,42 +48,51 @@ function Show({ article }: PageProps) {
         </time>
       </header>
 
-      <article className="prose prose-indigo max-w-none dark:prose-invert leading-relaxed break-words">
+      <article className="prose prose-indigo dark:prose-invert max-w-none break-words leading-relaxed">
         <ReactMarkdown
           remarkPlugins={[remarkGfm, remarkBreaks]}
           components={{
-            code({ node, inline, className, children, ...props }) {
-              const match = /language-(\w+)/.exec(className || "");
-              const code = String(children).replace(/\n$/, "");
+            code({ className, children, ...props }) {
+              return (
+                <code
+                  {...props}
+                  className={`${className ?? ""} rounded bg-gray-100 px-1 dark:bg-gray-800`}
+                >
+                  {children}
+                </code>
+              )
+            },
+            pre({ children, ...props }) {
+              const codeElement = Children.toArray(children).find((child) => isValidElement(child))
+              const codeProps =
+                codeElement &&
+                isValidElement<{
+                  className?: string
+                  children?: ReactNode
+                }>(codeElement)
+                  ? codeElement.props
+                  : null
+              const code = Children.toArray(codeProps?.children).join("").replace(/\n$/, "")
 
-              if (inline) {
-                return (
-                  <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">
-                    {code}
-                  </code>
-                );
+              if (!codeProps) {
+                return <pre {...props}>{children}</pre>
               }
 
-              // Block code with copy button
-              return match ? (
-                <div className="relative group rounded-lg">
-                  {/* Tombol copy */}
+              return (
+                <div className="group relative my-6">
                   <button
                     onClick={() => handleCopy(code)}
-                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs px-2 py-1 rounded select-none"
+                    className="absolute top-2 right-2 z-10 rounded bg-gray-700 px-2 py-1 text-gray-100 text-xs opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100"
                     aria-label="Copy code"
                     type="button"
                   >
-                    {copiedCode === code ? "Copied!" : "Copy"}
+                    {copiedCode === code ? "Copied" : copyError ? "Copy failed" : "Copy"}
                   </button>
-
-                  {code}
+                  <pre className="overflow-x-auto rounded-lg bg-gray-900 p-4 text-gray-100">
+                    <code className={codeProps.className}>{code}</code>
+                  </pre>
                 </div>
-              ) : (
-                <pre className="bg-gray-100 dark:bg-gray-800 p-2 rounded">
-                  <code>{code}</code>
-                </pre>
-              );
+              )
             },
           }}
         >
@@ -107,9 +100,9 @@ function Show({ article }: PageProps) {
         </ReactMarkdown>
       </article>
     </Container>
-  );
+  )
 }
 
-export default Show;
+export default Show
 
-Show.layout = (page: any) => <AppLayout>{page}</AppLayout>;
+Show.layout = (page: any) => <AppLayout>{page}</AppLayout>

@@ -62,11 +62,19 @@ export function BookTable({ books }: BookProps) {
               <Table.Cell>
                 <div className="flex justify-end">
                   <Menu>
-                    <Menu.Trigger className="size-6">
+                    <Menu.Trigger
+                      aria-label={`Actions for ${item.title}`}
+                      className="size-8 rounded-md hover:bg-secondary"
+                      type="button"
+                    >
                       <IconDotsVertical />
                     </Menu.Trigger>
-                    <Menu.Content aria-label="Actions" placement="left top">
-                      <Menu.Item href={route("books.edit", { id: item.id })}>Edit</Menu.Item>
+                    <Menu.Content
+                      aria-label={`Actions for ${item.title}`}
+                      placement="bottom end"
+                      shouldFlip
+                    >
+                      <Menu.Item href={route("books.edit", { book: item.id })}>Edit</Menu.Item>
                       <Menu.Separator />
                       <Menu.Item
                         onAction={() => {

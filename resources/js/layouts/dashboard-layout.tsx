@@ -1,8 +1,16 @@
 import { Flash } from "@/components/flash"
-import type { PropsWithChildren } from "react"
+import { useEffect, type PropsWithChildren } from "react"
+import { useTheme } from "@/providers/theme-provider"
 import { DashboardNavbar } from "./dashboard-navbar"
 
 export default function DashboardLayout({ children }: PropsWithChildren) {
+  const { setForcedTheme } = useTheme()
+
+  useEffect(() => {
+    setForcedTheme("light")
+    return () => setForcedTheme(null)
+  }, [setForcedTheme])
+
   return (
     <div className="min-h-screen">
       <Flash />

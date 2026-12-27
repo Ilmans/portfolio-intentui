@@ -19,7 +19,9 @@ Route::get('/books', [ControllersBookController::class, 'index'])->name('books.p
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', Controllers\DashboardController::class)->name('dashboard');
 
-    Route::prefix("/admin")->group(function () {
+    Route::prefix('/admin')->group(function () {
+        Route::post('articles/images', [ArticleController::class, 'uploadImage'])->name('articles.images.store');
+
         Route::resource('articles', ArticleController::class)->names([
             'index' => 'articles.index',
             'create' => 'articles.create',
@@ -29,6 +31,7 @@ Route::middleware(['auth'])->group(function () {
             'destroy' => 'articles.destroy',
         ]);
 
+        Route::put('projects/reorder', [AdminProjectController::class, 'reorder'])->name('projects.reorder');
         Route::resource('projects', AdminProjectController::class)->names([
             'index' => 'projects.index',
             'create' => 'projects.create',
@@ -51,8 +54,6 @@ Route::middleware(['auth'])->group(function () {
     });
 });
 
-
-
-require __DIR__ . '/settings.php';
-require __DIR__ . '/auth.php';
-require __DIR__ . '/dev.php';
+require __DIR__.'/settings.php';
+require __DIR__.'/auth.php';
+require __DIR__.'/dev.php';

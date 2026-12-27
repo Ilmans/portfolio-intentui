@@ -1,4 +1,4 @@
-import { CardHeader } from "@/components/ui/card"
+import { Card, CardHeader } from "@/components/ui/card"
 import { Container } from "@/components/ui/container"
 import DashboardLayout from "@/layouts/dashboard-layout"
 import type { Book } from "@/types/book"
@@ -16,7 +16,11 @@ function create({ book }: BookFormPage) {
         <CardHeader title="Edit a book" description="Update this book's details and cover." />
       </Container>
       <Container className="lg:w-2xl">
-        <BookForm book={book} />
+        <Card className="bg-bg">
+          <Card.Content className="py-5">
+            <BookForm book={book} />
+          </Card.Content>
+        </Card>
       </Container>
     </div>
   )

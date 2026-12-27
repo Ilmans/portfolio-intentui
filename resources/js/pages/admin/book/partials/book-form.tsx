@@ -60,7 +60,7 @@ function BookForm({ book }: BookFormProps) {
 
     if (isEditing && book) {
       formData.append("_method", "PUT")
-      router.post(route("books.update", { id: book.id }), formData)
+      router.post(route("books.update", { book: book.id }), formData)
     } else {
       router.post(route("books.store"), formData)
     }

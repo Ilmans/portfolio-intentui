@@ -9,6 +9,7 @@ import { TextField } from "@/components/ui/text-field"
 import { Textarea } from "@/components/ui/textarea"
 import { type Article, STATUSARTICLE, type Topic } from "@/types/article"
 import { router } from "@inertiajs/react"
+import { MarkdownEditor } from "./markdown-editor"
 
 const validationSchema = yup.object().shape({
   title: yup
@@ -36,7 +37,7 @@ interface CreatePageProps {
 }
 
 function ArticleForm({ topics, article }: CreatePageProps) {
-  const { handleSubmit, control, setError } = useForm<ArticleFormValues>({
+  const { handleSubmit, control } = useForm<ArticleFormValues>({
     resolver: yupResolver(validationSchema),
 
     defaultValues: {
@@ -50,7 +51,7 @@ function ArticleForm({ topics, article }: CreatePageProps) {
 
   const onSubmit = (data: ArticleFormValues) => {
     if (article) {
-      router.put(route("articles.update", { id: article.id }), data)
+      router.put(route("articles.update", { article: article.id }), data)
     } else {
       router.post(route("articles.store"), data)
     }
@@ -116,16 +117,7 @@ function ArticleForm({ topics, article }: CreatePageProps) {
         control={control}
         name="content"
         render={({ field, fieldState: { error } }) => (
-          <Textarea
-            {...field}
-            className="min-h-[200px] w-full "
-            label="Content (Markdown)"
-            placeholder="write your content here.."
-            isRequired
-            isInvalid={!!error}
-            validationBehavior="aria"
-            errorMessage={error?.message}
-          />
+          <MarkdownEditor value={field.value} onChange={field.onChange} error={error?.message} />
         )}
       />
 

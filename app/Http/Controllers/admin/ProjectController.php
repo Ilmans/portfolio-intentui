@@ -5,14 +5,19 @@ namespace App\Http\Controllers\admin;
 use App\Http\Controllers\Controller;
 use App\Models\Project;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class ProjectController extends Controller
 {
-
     public function index()
     {
-        $projects = Project::paginate(12);
+        $projects = Project::query()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
         return inertia('admin/project/page', compact('projects'));
     }
 
@@ -40,18 +45,20 @@ class ProjectController extends Controller
             'cover_url' => $coverPath,
             'url' => $request->url,
             'status' => $request->status,
+            'sort_order' => (Project::max('sort_order') ?? 0) + 1,
         ]);
 
         flash('Project successfully created.');
+
         return redirect(route('projects.index'));
     }
 
     public function edit($id)
     {
         $project = Project::findOrFail($id);
+
         return inertia('admin/project/edit', compact('project'));
     }
-
 
     public function update(Request $request, $id)
     {
@@ -86,6 +93,7 @@ class ProjectController extends Controller
         ]);
 
         flash('Project successfully updated.');
+
         return redirect(route('projects.index'));
     }
 
@@ -93,6 +101,37 @@ class ProjectController extends Controller
     {
         Project::whereId($id)->delete();
         flash('Project successfully deleted.');
+
+        return back();
+    }
+
+    public function reorder(Request $request)
+    {
+        $projectIds = $request->validate([
+            'project_ids' => ['required', 'array'],
+            'project_ids.*' => ['required', 'integer', 'distinct', 'exists:projects,id'],
+        ])['project_ids'];
+
+        DB::transaction(function () use ($projectIds) {
+            $currentIds = Project::query()->lockForUpdate()->pluck('id')->all();
+
+            if (
+                count($currentIds) !== count($projectIds) ||
+                array_diff($currentIds, $projectIds) ||
+                array_diff($projectIds, $currentIds)
+            ) {
+                throw ValidationException::withMessages([
+                    'project_ids' => 'The project list changed. Reload the page and try again.',
+                ]);
+            }
+
+            foreach ($projectIds as $position => $projectId) {
+                Project::whereKey($projectId)->update(['sort_order' => $position + 1]);
+            }
+        });
+
+        flash('Project order saved.');
+
         return back();
     }
 }

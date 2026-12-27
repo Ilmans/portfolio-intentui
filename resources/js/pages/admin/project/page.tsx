@@ -1,11 +1,15 @@
 import { Button } from "@/components/ui/button"
 import { Container } from "@/components/ui/container"
 import DashboardLayout from "@/layouts/dashboard-layout"
-import type { ProjectProps } from "@/types/project"
+import type { Project } from "@/types/project"
 import { Head, router } from "@inertiajs/react"
 import { ProjectTable } from "./partials/projects-table"
 
-function ProjectsPage({ projects }: ProjectProps) {
+interface ProjectsPageProps {
+  projects: Project[]
+}
+
+function ProjectsPage({ projects }: ProjectsPageProps) {
   return (
     <>
       <Head title="Projects" />

@@ -1,4 +1,4 @@
-import { CardHeader } from "@/components/ui/card"
+import { Card, CardHeader } from "@/components/ui/card"
 import { Container } from "@/components/ui/container"
 import DashboardLayout from "@/layouts/dashboard-layout"
 import type { Topic } from "@/types/article"
@@ -16,7 +16,11 @@ function create({ topics }: CreatePageProps) {
         <CardHeader title="Create an article" description="Write an article for your portfolio." />
       </Container>
       <Container className="lg:w-2xl">
-        <ArticleForm article={null} topics={topics} />
+        <Card className="bg-bg">
+          <Card.Content className="py-5">
+            <ArticleForm article={null} topics={topics} />
+          </Card.Content>
+        </Card>
       </Container>
     </div>
   )

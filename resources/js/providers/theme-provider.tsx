@@ -11,11 +11,13 @@ type ThemeProviderProps = {
 type ThemeProviderState = {
   theme: Theme;
   setTheme: (theme: Theme) => void;
+  setForcedTheme: (theme: Theme | null) => void;
 };
 
 const initialState: ThemeProviderState = {
   theme: "system",
   setTheme: () => null,
+  setForcedTheme: () => null,
 };
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
@@ -32,14 +34,16 @@ function ThemeProvider({
     }
     return defaultTheme;
   });
+  const [forcedTheme, setForcedTheme] = useState<Theme | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       const root = window.document.documentElement;
+      const activeTheme = forcedTheme ?? theme;
 
       root.classList.remove("light", "dark");
 
-      if (theme === "system") {
+      if (activeTheme === "system") {
         const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
           .matches
           ? "dark"
@@ -48,12 +52,13 @@ function ThemeProvider({
         return;
       }
 
-      root.classList.add(theme);
+      root.classList.add(activeTheme);
     }
-  }, [theme]);
+  }, [theme, forcedTheme]);
 
   const value = {
     theme,
+    setForcedTheme,
     setTheme: (theme: Theme) => {
       if (typeof window !== "undefined") {
         localStorage.setItem(storageKey, theme);

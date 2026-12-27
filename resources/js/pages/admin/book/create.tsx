@@ -1,4 +1,4 @@
-import { CardHeader } from "@/components/ui/card"
+import { Card, CardHeader } from "@/components/ui/card"
 import { Container } from "@/components/ui/container"
 import DashboardLayout from "@/layouts/dashboard-layout"
 import { Head } from "@inertiajs/react"
@@ -12,7 +12,11 @@ function create() {
         <CardHeader title="Add a book" description="Add a book to your portfolio." />
       </Container>
       <Container className="lg:w-2xl">
-        <BookForm book={null} />
+        <Card className="bg-bg">
+          <Card.Content className="py-5">
+            <BookForm book={null} />
+          </Card.Content>
+        </Card>
       </Container>
     </div>
   )

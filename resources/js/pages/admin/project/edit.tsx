@@ -1,4 +1,4 @@
-import { CardHeader } from "@/components/ui/card"
+import { Card, CardHeader } from "@/components/ui/card"
 import { Container } from "@/components/ui/container"
 import DashboardLayout from "@/layouts/dashboard-layout"
 import { Head } from "@inertiajs/react"
@@ -17,7 +17,11 @@ function create({ project }: ProjectFormProps) {
         <CardHeader title="Edit a project" description="Update this project's details and cover." />
       </Container>
       <Container className="lg:w-2xl">
-        <ProjectForm project={project} />
+        <Card className="bg-bg">
+          <Card.Content className="py-5">
+            <ProjectForm project={project} />
+          </Card.Content>
+        </Card>
       </Container>
     </div>
   )

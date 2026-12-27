@@ -1,4 +1,4 @@
-import { CardHeader } from "@/components/ui/card"
+import { Card, CardHeader } from "@/components/ui/card"
 import { Container } from "@/components/ui/container"
 import DashboardLayout from "@/layouts/dashboard-layout"
 import type { Article, Topic } from "@/types/article"
@@ -20,7 +20,11 @@ function edit({ topics, article }: CreatePageProps) {
         />
       </Container>
       <Container className="lg:w-2xl">
-        <ArticleForm article={article} topics={topics} />
+        <Card className="bg-bg">
+          <Card.Content className="py-5">
+            <ArticleForm article={article} topics={topics} />
+          </Card.Content>
+        </Card>
       </Container>
     </div>
   )
