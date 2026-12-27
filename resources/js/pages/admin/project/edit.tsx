@@ -1,5 +1,4 @@
-import { Card, CardHeader } from "@/components/ui/card"
-import { Container } from "@/components/ui/container"
+import { AdminFormPage } from "@/components/admin-form-page"
 import DashboardLayout from "@/layouts/dashboard-layout"
 import { Head } from "@inertiajs/react"
 
@@ -13,16 +12,12 @@ function create({ project }: ProjectFormProps) {
   return (
     <div>
       <Head title="Edit Project" />
-      <Container className="py-6">
-        <CardHeader title="Edit a project" description="Update this project's details and cover." />
-      </Container>
-      <Container className="lg:w-2xl">
-        <Card className="bg-bg">
-          <Card.Content className="py-5">
-            <ProjectForm project={project} />
-          </Card.Content>
-        </Card>
-      </Container>
+      <AdminFormPage
+        title="Edit a project"
+        description="Update this project's details and cover."
+      >
+        <ProjectForm project={project} />
+      </AdminFormPage>
     </div>
   )
 }

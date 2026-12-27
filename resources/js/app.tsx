@@ -22,9 +22,11 @@ createInertiaApp({
     window.route = useRoute(Ziggy);
 
     const appElement = (
-      <ThemeProvider>
-        <App {...props} />
-      </ThemeProvider>
+      <Providers>
+        <ThemeProvider>
+          <App {...props} />
+        </ThemeProvider>
+      </Providers>
     );
     if (import.meta.env.SSR) {
       hydrateRoot(el, appElement);

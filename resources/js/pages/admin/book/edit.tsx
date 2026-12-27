@@ -1,5 +1,4 @@
-import { Card, CardHeader } from "@/components/ui/card"
-import { Container } from "@/components/ui/container"
+import { AdminFormPage } from "@/components/admin-form-page"
 import DashboardLayout from "@/layouts/dashboard-layout"
 import type { Book } from "@/types/book"
 import { Head } from "@inertiajs/react"
@@ -12,16 +11,9 @@ function create({ book }: BookFormPage) {
   return (
     <div>
       <Head title="Edit Book" />
-      <Container className="py-6">
-        <CardHeader title="Edit a book" description="Update this book's details and cover." />
-      </Container>
-      <Container className="lg:w-2xl">
-        <Card className="bg-bg">
-          <Card.Content className="py-5">
-            <BookForm book={book} />
-          </Card.Content>
-        </Card>
-      </Container>
+      <AdminFormPage title="Edit a book" description="Update this book's details and cover.">
+        <BookForm book={book} />
+      </AdminFormPage>
     </div>
   )
 }

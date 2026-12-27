@@ -32,7 +32,7 @@ class ProjectController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'required|string',
             'tech_stack' => 'required|string|max:255',
-            'cover_url' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'cover_url' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'url' => 'nullable|url',
             'status' => 'required|in:publish,draft',
         ]);
@@ -67,7 +67,7 @@ class ProjectController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'required|string',
             'tech_stack' => 'required|string|max:255',
-            'cover_url' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'cover_url' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'url' => 'nullable|url',
             'status' => 'required|in:publish,draft',
         ]);

@@ -38,7 +38,7 @@ class ArticleController extends Controller
 
         Article::create([
             'title' => $validated['title'],
-            'slug' => Str::slug($validated['title']),
+            'slug' => $this->uniqueSlug($validated['title']),
             'teaser' => $validated['teaser'],
             'topic_id' => $validated['topic'],
             'content' => $validated['content'],
@@ -71,7 +71,7 @@ class ArticleController extends Controller
 
         $article->update([
             'title' => $validated['title'],
-            'slug' => Str::slug($validated['title']),
+            'slug' => $this->uniqueSlug($validated['title'], $article),
             'teaser' => $validated['teaser'],
             'topic_id' => $validated['topic'],
             'content' => $validated['content'],
@@ -106,5 +106,23 @@ class ArticleController extends Controller
         flash('Article successfully deleted.');
 
         return back();
+    }
+
+    private function uniqueSlug(string $title, ?Article $article = null): string
+    {
+        $baseSlug = Str::slug($title) ?: 'article';
+        $slug = $baseSlug;
+        $suffix = 2;
+
+        while (
+            Article::query()
+                ->where('slug', $slug)
+                ->when($article, fn ($query) => $query->where('id', '!=', $article->id))
+                ->exists()
+        ) {
+            $slug = $baseSlug.'-'.$suffix++;
+        }
+
+        return $slug;
     }
 }
